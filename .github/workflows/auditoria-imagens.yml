@@ -19,6 +19,17 @@ jobs:
       - run: python -m pip install -r scripts/requirements-audit.txt
       - name: Testar gerador de folhas de contato
         run: python tests/contact_sheets_test.py
+  navegador:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verificar desktop, celular, teclado e contraste
+        run: npm run test:browser
   auditoria:
     runs-on: ubuntu-latest
     steps:

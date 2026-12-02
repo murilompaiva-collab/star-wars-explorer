@@ -245,7 +245,7 @@ test('paginação completa de 82 pessoas preserva IDs e rejeita duplicatas', asy
     await assert.rejects(h.w.SW.api.all('people'), /repetido/);
     h.w.SW.api.request = async () => ({ results: [fixture[0]], next: null });
     await assert.rejects(h.w.SW.api.all('planets'), /categoria inesperada/);
-    assert.match(h.doc.querySelector('.record-tag').textContent, /FOTO NÃO VALIDADA/);
+    assert.match(h.doc.querySelector('.record-tag').textContent, /SEM FOTOGRAFIA/);
   } finally { h.dom.window.close(); }
 });
 

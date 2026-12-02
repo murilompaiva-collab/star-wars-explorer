@@ -35,7 +35,7 @@
       const fallback = SW.images.fallbacks[category] || SW.images.fallback;
       img.src = SW.images.get(category, record.url);
       const usesFallback = img.getAttribute('src') === fallback;
-      const tag = node('span', 'record-tag', usesFallback && category === 'people' ? 'FOTO NÃO VALIDADA' : 'REGISTRO GALÁCTICO');
+      const tag = node('span', 'record-tag', usesFallback && category === 'people' ? 'SEM FOTOGRAFIA' : 'REGISTRO GALÁCTICO');
       if (usesFallback) card.classList.add('image-unavailable');
       img.alt = ''; // O nome já está no título; o fallback é decorativo.
       img.loading = 'lazy';
@@ -98,7 +98,7 @@
       wrapper.append(node('dt', '', label), node('dd', '', Number.isNaN(date.getTime()) ? 'Não informado' : date.toLocaleString('pt-BR')));
       technicalFacts.append(wrapper);
     }
-    const source = node('a', 'small', 'Consultar registro na SWAPI ↗');
+    const source = node('a', 'small', 'Consultar registro na SWAPI');
     source.href = SW.api.safeUrl(record.url);
     source.target = '_blank';
     source.rel = 'noopener noreferrer';
@@ -136,6 +136,7 @@
       });
       records = result.data;
       const messages = {
+        reference: 'Modo de consulta: a SWAPI não respondeu. Exibindo a cópia local dos dados originais, identificada nos créditos. A busca e os detalhes continuam disponíveis.',
         stale: 'A SWAPI está indisponível. Exibindo o último arquivo salvo; os dados podem estar desatualizados.',
         memory: 'Arquivo carregado. O navegador não permitiu salvar o cache; os dados ficarão disponíveis nesta página.'
       };

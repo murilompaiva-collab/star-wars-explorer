@@ -65,3 +65,11 @@ O preview voltou a falhar com `timed out waiting for relay readiness`. Responsiv
 5. Após o push, conferir a nova execução do Actions; os resultados locais não são apresentados como resultados remotos.
 
 O push solicitado pode disparar integrações já configuradas no GitHub/Vercel. Esta revisão não chama ferramentas de deploy nem altera essas integrações.
+
+## Atualização de entrega — 02/12/2026
+
+O impedimento de validação visual da revisão anterior foi superado com testes headless em Chromium real. A entrega recebeu página de créditos e fontes, tipografia e controles maiores, além de cópia local dos fixtures originais da SWAPI para contingência. Essa cópia usa fonte fixada por commit e mantém campos e relações; não é apresentada como consulta ao vivo. A licença BSD do projeto de origem acompanha os dados.
+
+Os testes agora incluem os catálogos com 82/60/36/39 registros reais da cópia e todos os relacionamentos resolvíveis, além dos caminhos de API simulada, cache e erro. Foram aprovados 41 testes Node (mais o teste de lógica original) e 14 cenários em Chromium nas larguras 320/360/768/1440, incluindo ausência de overflow, menu, pesquisa, modais, Escape, foco, persistência do localStorage e axe-core com contraste.
+
+A fonte externa swapi.dev continua bloqueada pela política de rede deste ambiente; não se declara disponibilidade ao vivo. O produto contorna a falha usando a cópia identificada. A revisão individual das 82 fotografias permanece fora do escopo concluído: a versão entregue usa somente ilustrações/fallbacks locais, sem fotografias não verificadas. A página Sobre e créditos informa essa escolha. Não há pendência técnica para executar os fluxos acadêmicos com esses recursos locais.

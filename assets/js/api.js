@@ -3,6 +3,8 @@ SW.api = {
   base: 'https://swapi.dev/api/',
   related: new Map(),
   pendingRelations: new Map(),
+  referencePromise: null,
+  referenceMode: false,
   // Somente URLs da SWAPI são consultadas, sempre usando HTTPS.
   safeUrl(value) {
     const url = new URL(value, this.base);
@@ -21,12 +23,32 @@ SW.api = {
   },
   async request(url) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
+    const timeout = setTimeout(() => controller.abort(), 8000);
     try {
       const response = await fetch(this.safeUrl(url), { signal: controller.signal });
       if (!response.ok) throw new Error(`A SWAPI respondeu com status ${response.status}.`);
       return await response.json();
     } finally { clearTimeout(timeout); }
+  },
+  async reference() {
+    if (!this.referencePromise) {
+      this.referencePromise = (async () => {
+        const response = await fetch('assets/data/reference.json');
+        if (!response.ok) throw new Error('Cópia de consulta indisponível.');
+        const payload = await response.json();
+        if (!payload.categories || !Array.isArray(payload.categories.people)) throw new Error('Cópia de consulta inválida.');
+        return payload;
+      })().catch(error => { this.referencePromise = null; throw error; });
+    }
+    return this.referencePromise;
+  },
+  async referenceRelation(key) {
+    const payload = await this.reference();
+    const match = new URL(key).pathname.match(/^\/api\/(people|planets|starships|vehicles|films|species)\/(\d+)\/?$/);
+    if (!match) throw new Error('Relacionamento inválido.');
+    const item = payload.categories[match[1]]?.find(record => this.safeUrl(record.url) === key);
+    if (!item) throw new Error('Relacionamento ausente na cópia.');
+    return item.name || item.title;
   },
   async all(category, onProgress) {
     let next = this.base + category + '/';
@@ -61,6 +83,7 @@ SW.api = {
     return records;
   },
   async load(category, onProgress) {
+    this.referenceMode = false;
     let cached = SW.cache.read(category);
     if (cached) {
       try {
@@ -75,11 +98,20 @@ SW.api = {
       return { data, source: saved ? 'api' : 'memory' };
     } catch (error) {
       if (cached) return { data: cached.data, source: 'stale' };
-      throw error;
+      try {
+        const payload = await this.reference();
+        const data = payload.categories[category];
+        if (!Array.isArray(data) || !data.length) throw new Error('Categoria ausente na cópia.');
+        const urls = data.map(record => this.recordUrl(category, record));
+        if (new Set(urls).size !== urls.length) throw new Error('Cópia duplicada.');
+        this.referenceMode = true;
+        return { data, source: 'reference' };
+      } catch { throw error; }
     }
   },
   async relation(url) {
     const key = this.safeUrl(url);
+    if (this.referenceMode) return this.referenceRelation(key);
     const memory = this.related.get(key);
     if (memory && Date.now() >= memory.savedAt && Date.now() - memory.savedAt < SW.cache.maxAge) return memory.name;
     if (this.pendingRelations.has(key)) return this.pendingRelations.get(key);
@@ -101,7 +133,8 @@ SW.api = {
         return name;
       } catch (error) {
         if (match) return match.name + ' (salvo)';
-        throw error;
+        try { return (await this.referenceRelation(key)) + ' (cópia local)'; }
+        catch { throw error; }
       }
     })();
     this.pendingRelations.set(key, request);

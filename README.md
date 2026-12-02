@@ -1,77 +1,69 @@
 # Star Wars Explorer
 
-Projeto acadêmico de Programação Web — IFSP. Site multipágina em HTML5, CSS3, JavaScript puro e Bootstrap 5.3.3. Sem backend, banco de dados ou ferramentas de compilação.
+Projeto acadêmico de Programação Web do IFSP. Site multipágina, responsivo e sem backend: HTML5, CSS3, JavaScript puro, Bootstrap 5.3.3 local, Fetch API com async/await e cache JSON no localStorage.
 
-## Executar
+## Executar e apresentar
 
-Abra a pasta em um servidor estático (por exemplo, a extensão Live Server do VS Code) e acesse `index.html`. Alternativamente, com Python instalado: `python -m http.server 8000` e abra `http://localhost:8000`. É necessário acesso à internet para a primeira consulta à SWAPI. O servidor apenas entrega os arquivos estáticos.
+1. Baixe a branch `work` e abra a pasta do projeto no VS Code.
+2. Inicie o **Live Server** e abra `index.html`. Alternativa: `python -m http.server 5500` na pasta e acesse `http://localhost:5500` (em alguns sistemas, use `python3`).
+3. Escolha uma categoria, pesquise pelo nome e clique em **Ver dossiê**.
 
-## Etapa atual
+Não é necessário instalar Node, Python ou dependências no servidor de hospedagem: todos os arquivos do site são estáticos. Live Server/Python são apenas opções para servir esses arquivos durante a apresentação; abrir pelo protocolo `file://` não é suportado pelo Fetch.
 
-- Início com apresentação e links para as quatro categorias.
-- Quatro categorias com carregamento automático de todas as páginas da SWAPI, pesquisa local por nome, cards e modal Bootstrap com campos e relações resolvidas sob demanda.
-- Planetas, naves e veículos com listagem completa, pesquisa, paginação, cache e modais reutilizados.
-- Layout responsivo, foco visível, menu móvel e estados de carregamento, erro e pesquisa sem resultados.
+## O que está entregue
 
-## Organização
+- Início e páginas separadas de personagens, planetas, naves e veículos.
+- Cabeçalho, menu responsivo e rodapé em todas as páginas.
+- Carregamento automático e paginação completa da SWAPI seguindo `next`.
+- Cards, pesquisa por nome sem diferenciar caixa/acentos, mensagem sem resultados e botão de limpar.
+- Modal Bootstrap com todos os campos definidos da categoria e nomes dos relacionamentos (planeta natal, moradores, pilotos, filmes, espécies, naves e veículos, conforme o registro).
+- Cache de 24 horas, recuperação com cache antigo e tratamento de erro de rede/armazenamento.
+- Cópia local de consulta dos fixtures originais da SWAPI: **82 personagens, 60 planetas, 36 naves e 39 veículos**. Se API e cache não estiverem disponíveis, o site carrega essa cópia com aviso; os relacionamentos também funcionam. Não é uma consulta ao vivo nem um novo backend.
+- Imagens locais de categoria e fallback, sem fotos aleatórias ou geradas. Um mapeamento por ID permite fotos verificadas futuramente; fotografias externas sem identidade/licença confirmadas não são publicadas.
+- Página **Sobre e créditos**, com fonte, licença e limitações de dados/imagens.
 
-- `assets/js/cache.js`: cache JSON versionado, validade de 24 horas e tratamento de falhas no localStorage.
-- `assets/js/api.js`: Fetch API com async/await, timeout de 20 segundos por requisição, paginação seguindo `next`, cache e consultas relacionadas.
-- `assets/js/images.js`: IDs extraídos das URLs, mapeamento de imagens locais e fallback.
-- `assets/js/categories.js`: campos, rótulos e formatação.
-- `assets/js/app.js`: interface, pesquisa e modal.
-- `assets/css/styles.css`: identidade visual e responsividade.
+## Como o código está organizado
 
-Scripts comuns com `defer` são executados na ordem declarada. O objeto `SW` compartilha as funções sem bibliotecas adicionais. Dados da API são inseridos com `textContent`.
+| Arquivo | Responsabilidade |
+|---|---|
+| `index.html`, `personagens.html`, `planetas.html`, `naves.html`, `veiculos.html` | Estrutura e navegação das páginas |
+| `sobre.html` | Explicação do projeto, fontes e licenças |
+| `assets/css/styles.css` | Identidade escura/dourada e responsividade |
+| `assets/js/categories.js` | Campos, relacionamentos, rótulos e unidades |
+| `assets/js/api.js` | Fetch, paginação, consultas relacionadas e contingência local |
+| `assets/js/cache.js` | Leitura, validade e escrita JSON no localStorage |
+| `assets/js/images.js` | ID real da SWAPI, mapeamento local e fallback |
+| `assets/js/app.js` | Cards, pesquisa, estados da interface e modal |
+| `assets/data/reference.json` | Dados originais convertidos para contingência |
+| `assets/vendor/bootstrap/` | Bootstrap 5.3.3 e licença MIT |
+| `docs/APRESENTACAO.md` | Roteiro para dois estudantes e checklist de entrega |
 
-## Fluxo dos dados
+Os scripts usam `defer` e compartilham o objeto `SW`. Dados são inseridos com `textContent`, sem concatenar conteúdo da API em HTML. Não há React, banco, autenticação, chaves de API, compilação ou servidor de aplicação.
 
-Cada página consulta sua chave `swexplorer:v1:people`, `planets`, `starships` ou `vehicles`. Se o cache estiver válido, não consulta novamente a listagem. Caso contrário, acumula `results` seguindo `next` até o fim e só então grava o cache completo. Se a consulta falhar, usa o cache antigo com aviso; sem cache, apresenta erro e botão de nova tentativa. Se o armazenamento estiver bloqueado, mantém os dados em memória. A pesquisa ignora caixa e acentos e não faz requisições.
+## Fluxo de dados
 
-Ao abrir o modal, os campos principais aparecem imediatamente. Relações (planeta natal, filmes, espécies, naves e veículos) são consultadas sob demanda e guardadas em chaves individuais `swexplorer:v1:relation:<URL>`, cada uma com validade própria de 24 horas. Consultas concorrentes à mesma relação compartilham a requisição. O cache agregado antigo de relações é ignorado. Falhas individuais não bloqueiam o restante da ficha. Datas e link de origem ficam em informações do registro. Dados desconhecidos são identificados, sem inventar valores.
+`cache válido → usar JSON salvo`; sem cache válido, `API → seguir next → validar categoria/IDs/contagem → gravar cache completo`. Em caso de falha, `cache antigo → cópia original local → mensagem de erro`, nessa ordem. A cópia local não é gravada como se fosse resposta nova da API. Relações têm cache individual e consultas concorrentes são compartilhadas.
 
-## Imagens e créditos
+A API tem timeout de 8 segundos por requisição. Sua disponibilidade e CORS dependem do serviço público. O modo local usa uma cópia histórica, preparada em 02/12/2026 a partir do commit `db826e26650c7a050b4074ba651242ed2a0b2f1b` de [phalt/swapi](https://github.com/phalt/swapi). A licença BSD e os créditos estão em `assets/data/SWAPI-LICENCE.txt`; textos de abertura dos filmes não foram incluídos.
 
-Esta etapa usa fallbacks SVG locais por categoria e uma ilustração de planeta feita em CSS. Fotografias reais de personagens ainda dependem de arquivos com permissão de uso verificada. Não são fotografias dos personagens. Para adicionar imagens, inclua arquivos locais com permissão de uso e preencha `SW.images.records.people` usando o ID do registro; registre aqui a fonte e a licença de cada arquivo. Arquivos ausentes retornam ao fallback. Nenhum proxy ou serviço externo de imagens é usado.
+Para reconstruir a cópia a partir da fonte fixada: `python scripts/build-reference-data.py` (requer acesso a raw.githubusercontent.com). O conversor une os campos de transporte e deriva relações inversas a partir dos registros originais; não inventa nomes, alturas ou datas.
 
-Bootstrap 5.3.3 (MIT), arquivos locais obtidos de:
-- https://github.com/twbs/bootstrap/tree/v5.3.3/dist
-- Licença em `assets/vendor/bootstrap/LICENSE`.
+## Verificação
 
-Dados: https://swapi.dev/. Nomes e universo Star Wars pertencem aos respectivos titulares. Projeto educacional independente, sem afiliação com Lucasfilm ou Disney.
+Node.js 20+ é usado somente para testar:
 
-## Limitações e validação
+```sh
+npm ci
+npm test
+npm run test:browser
+```
 
-O endpoint oficial pode apresentar indisponibilidade ou restrições de CORS/rede. Não há troca silenciosa de API nem dados fictícios no produto. No ambiente de desenvolvimento desta etapa, a política de rede bloqueou o acesso a `swapi.dev`; portanto, a integração real depende de validação em uma conexão que permita esse domínio. Testes com respostas simuladas verificam a lógica, mas não comprovam disponibilidade da API real.
+O teste de navegador usa o Chromium do sistema quando presente. Em outro computador, instale o navegador de teste com `npx playwright install chromium`, ou indique seu executável em `CHROMIUM_PATH`. O Playwright inicia e encerra um servidor estático temporário na porta 4175; não há backend de produção.
 
-### Verificações desta etapa
+A suíte cobre quatro categorias, paginação de 82 pessoas em nove páginas, cache, busca, casos sem resultado, modais, relações, foco e rejeição de dados inválidos. Os testes Chromium usam larguras de 320, 360, 768 e 1440 px, conferem ausência de overflow e aplicam axe-core incluindo contraste. Testes de API usam respostas controladas; não comprovam disponibilidade atual de swapi.dev.
 
-- `node --check` nos cinco arquivos JavaScript: aprovado.
-- `node tests/verify.mjs`: cenários simulados de paginação, HTTPS, cache válido/vencido/corrompido, erro sem cache, paginação parcial/cíclica, armazenamento bloqueado, relações e fallback de imagem aprovados.
-- Links, recursos locais e unicidade de IDs verificados nas cinco páginas.
-- Revisão visual e interações reais no navegador pendentes: o serviço de preview falhou ao abrir a conexão do navegador (`timed out waiting for relay readiness`).
-- Integração ao vivo com SWAPI pendente: o proxy do ambiente respondeu HTTP 403 ao domínio.
+Auditoria de imagens (opcional, fora do site): `python -m pip install -r scripts/requirements-audit.txt` e `python tests/contact_sheets_test.py`. Mais detalhes históricos em `docs/AUDITORIA.md`; esses documentos distinguem verificação visual real de disponibilidade HTTP.
 
+## Direitos e limitações
 
-## Revisão técnica das quatro categorias
-
-Base revisada: commit `9f3a77c`, branch `work`.
-
-Correções: rótulo Personagens no menu das três páginas novas; unidades dos campos numéricos; datas ausentes sem conversão para 1970; fallback de imagem da categoria; prazo independente e deduplicação das consultas de relacionamentos; rejeição de listagens incompletas e de protocolos externos ao HTTP/HTTPS; interrupção da atualização do modal ao fechá-lo; botão de limpar desabilitado durante recarga.
-
-Ajustes responsivos preservam a identidade visual: quebra de textos longos, alvos de toque de 44 px e uma coluna de cards em telas menores que 360 px.
-
-### Executar testes
-
-O site continua sem build e sem dependências JavaScript externas em produção, além do Bootstrap local. Node.js 20 ou superior é usado apenas para os testes. Instale as dependências de desenvolvimento com `npm ci` e execute `npm test`. `jsdom` simula o DOM e executa o Bootstrap real; `axe-core` verifica acessibilidade semântica. As respostas SWAPI são simuladas e não entram nos arquivos do produto.
-
-A suíte cobre as quatro categorias: paginação, pesquisa por caixa/acentos, mensagem vazia, limpar pesquisa, cache persistente/vencido, recuperação de erro, campos e relações, filmes por título, falha parcial, fechamento do modal durante requisição e retorno de foco. Também verifica navegação das cinco páginas, recursos locais, referências acessíveis, esquema de campos, unidades, cache independente, consultas concorrentes e rejeição de paginação incompleta.
-
-Limites da revisão: a SWAPI real continua bloqueada pelo proxy (HTTP 403). A revisão de responsividade e consistência visual foi feita no código; renderização, contraste, dimensões e interações em navegador/dispositivo real ainda precisam de validação. Os testes axe no DOM simulado excluem contraste, pois dependem de renderização. Não foi feito deploy nem push nesta revisão, para evitar disparar a integração automática da Vercel.
-
-
-## Auditoria da issue #2
-
-Veja `docs/AUDITORIA.md`, `docs/people-image-review.csv` e `docs/IMAGENS.md`. A atribuição automática de fotos da galeria externa foi suspensa: identidade e licença permanecem não verificadas. Os registros e fluxos continuam disponíveis com fallback local; não há substituição por fotos aleatórias ou geradas.
-
-`npm test` agora executa todas as suítes `.mjs` e `.cjs`, inclusive a auditoria. Para a auditoria Python, instale `python -m pip install -r scripts/requirements-audit.txt` no seu ambiente de desenvolvimento e execute `python tests/contact_sheets_test.py`. Pillow é usado só para gerar/validar os relatórios, sem backend no site.
+Bootstrap: MIT. Fixtures originais SWAPI: BSD, Paul Hallett e colaboradores. Star Wars, seus nomes e personagens pertencem aos respectivos titulares. Projeto educacional independente, sem afiliação com Lucasfilm/Disney. As fotografias da galeria externa continuam fora da versão entregue até aprovação individual de identidade e direitos; o catálogo e todos os fluxos funcionam com os fallbacks locais. Consulte `docs/IMAGENS.md` e `sobre.html`.

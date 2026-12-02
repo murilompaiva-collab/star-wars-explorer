@@ -49,3 +49,31 @@
 .image-unavailable .portrait img{object-fit:contain;transform:none!important}
 .character-card:focus-within{outline:1px solid #d8b66b;outline-offset:3px}
 .record-tag{max-width:calc(100% - 24px);overflow-wrap:anywhere}
+
+/* Acabamento de entrega: leitura confortável e controles utilizáveis em telas pequenas. */
+body{font-size:1rem}
+.navbar .nav-link{font-size:.9rem}
+.page-description,.hero-description{font-size:1rem}
+.search-box{padding:10px 14px;min-height:52px}
+.search-box input{font-size:1rem}
+.result-count{font-size:.875rem;white-space:normal}
+.btn{font-size:.875rem;min-height:44px}
+.card-facts dt{font-size:.75rem;letter-spacing:.6px}
+.card-facts dd{font-size:.875rem}
+.details-button{font-size:.8rem;align-items:center;min-height:48px}
+.details-button:after{content:none}
+.clear-search{font-size:.875rem;min-width:48px}
+.cache-notice,.empty-state p{font-size:.9rem;line-height:1.7}
+.detail-grid dt{font-size:.8rem;letter-spacing:.5px}
+.detail-grid dd{font-size:1rem}
+.footer-inner{font-size:.8rem;flex-wrap:wrap}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap}
+.footer-note{font-size:.75rem}
+.about-page{max-width:940px}
+.about-page h1{font-size:clamp(2rem,5vw,3.5rem)}
+.about-panel{padding:26px;margin:28px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.about-panel h2{font-size:1.4rem;color:var(--gold);margin-bottom:18px}
+.about-panel p,.about-panel li{font-size:1rem;color:#c5ccd5;line-height:1.8}
+.about-panel a{color:#eed099;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:575px){.search-toolbar{gap:14px}.footer-links{gap:16px}.about-panel{padding:20px}.category-tile h3{font-size:1.15rem}.category-tile p{font-size:.8rem}.character-content h2{min-height:0}}
+.tile-bottom>span:last-child{font-size:.75rem}
