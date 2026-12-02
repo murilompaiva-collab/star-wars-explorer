@@ -54,6 +54,6 @@ assert.equal(await SW.api.relation('http://swapi.dev/api/planets/1/'), 'Tatooine
 assert.equal(await SW.api.relation('https://swapi.dev/api/planets/1/'), 'Tatooine');
 assert.equal(relations, 1);
 assert.equal(SW.images.id(luke.url), '1');
-assert.equal(SW.images.get('people', luke.url), 'assets/images/fallback.svg');
+assert.equal(SW.images.get('people', luke.url), 'https://starwarsgallery.netlify.app/assets/people/1.jpg');
 assert.equal(SW.format('unknown', 'mass'), 'Não informado');
 console.log('PASS: paginação, HTTPS, cache válido/vencido/corrompido, erro, paginação parcial/cíclica, armazenamento bloqueado, relações e imagens.');

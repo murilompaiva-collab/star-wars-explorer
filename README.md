@@ -19,7 +19,7 @@ Não é necessário instalar Node, Python ou dependências no servidor de hosped
 - Modal Bootstrap com todos os campos definidos da categoria e nomes dos relacionamentos (planeta natal, moradores, pilotos, filmes, espécies, naves e veículos, conforme o registro).
 - Cache de 24 horas, recuperação com cache antigo e tratamento de erro de rede/armazenamento.
 - Cópia local de consulta dos fixtures originais da SWAPI: **82 personagens, 60 planetas, 36 naves e 39 veículos**. Se API e cache não estiverem disponíveis, o site carrega essa cópia com aviso; os relacionamentos também funcionam. Não é uma consulta ao vivo nem um novo backend.
-- Imagens locais de categoria e fallback, sem fotos aleatórias ou geradas. Um mapeamento por ID permite fotos verificadas futuramente; fotografias externas sem identidade/licença confirmadas não são publicadas.
+- Fotos e imagens da fonte documentada StarWarsGallery, por categoria/ID real, nos cards e modais. Uma falha individual usa o fallback local; substituições locais por ID têm prioridade. Não há fotos aleatórias ou geradas. Créditos e limitações de direitos em `sobre.html` e `docs/IMAGENS.md`.
 - Página **Sobre e créditos**, com fonte, licença e limitações de dados/imagens.
 
 ## Como o código está organizado
@@ -66,4 +66,4 @@ Auditoria de imagens (opcional, fora do site): `python -m pip install -r scripts
 
 ## Direitos e limitações
 
-Bootstrap: MIT. Fixtures originais SWAPI: BSD, Paul Hallett e colaboradores. Star Wars, seus nomes e personagens pertencem aos respectivos titulares. Projeto educacional independente, sem afiliação com Lucasfilm/Disney. As fotografias da galeria externa continuam fora da versão entregue até aprovação individual de identidade e direitos; o catálogo e todos os fluxos funcionam com os fallbacks locais. Consulte `docs/IMAGENS.md` e `sobre.html`.
+Bootstrap: MIT. Fixtures originais SWAPI: BSD, Paul Hallett e colaboradores. Star Wars, seus nomes e personagens pertencem aos respectivos titulares. Projeto educacional independente, sem afiliação com Lucasfilm/Disney. As imagens externas são incorporadas da galeria oferecida pelo autor para aprendizagem, sem cópia dos arquivos para o repositório. Isso não comprova licença livre de cada fotografia ou autorização para exploração comercial. A verificação visual individual das 82 fotos não foi certificada nesta sessão; uma falha individual exibe o fallback. Consulte `docs/IMAGENS.md` e `sobre.html`.

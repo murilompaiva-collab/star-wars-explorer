@@ -1,33 +1,30 @@
-# Imagens: publicação e direitos
+# Fotografias e créditos
 
-A galeria `https://starwarsgallery.netlify.app/assets/people/{id}.jpg` é uma **fonte candidata para auditoria**, não uma fonte automaticamente aprovada. A correspondência de IDs não garante identidade; HTTP 200 não é autorização de uso.
+## Fonte usada no site
 
-## Estado desta revisão
+As imagens das quatro categorias são solicitadas diretamente à **StarWarsGallery**, serviço estático de Sergio Coitiño. O próprio autor documenta o uso em projetos de aprendizagem e o contrato por categoria/ID:
 
-- Nenhuma fotografia desta galeria teve identidade **e** licença comprovadas nesta sessão.
-- A associação automática foi suspensa. Os 82 registros continuam acessíveis com o fallback SVG local e o aviso “FOTO NÃO VALIDADA”. Não houve substituição por fotos aleatórias ou geradas.
-- As ilustrações locais de outras categorias e as funcionalidades de pesquisa, cache e modal foram preservadas.
-- O código aceita substituições locais individuais em `SW.images.records`, após revisão e registro dos direitos. IDs são extraídos da URL SWAPI, nunca da posição no array.
-- Fotografias serão reativadas individualmente quando as verificações abaixo estiverem completas. Isso é uma pendência real, não uma auditoria visual concluída.
+- Documentação: https://dev.to/sergiocoitino/free-images-for-swapi-the-star-wars-api-no-api-key-cors-enabled-3873
+- Serviço: https://starwarsgallery.netlify.app/
+- Endereço: `https://starwarsgallery.netlify.app/assets/{category}/{id}.jpg`
+- Consultado em: 02/12/2026.
 
-## Antes de incluir cada fotografia
+Não há proxy público de imagens nem geração artificial. Os arquivos da galeria não são copiados para este repositório; o navegador os carrega da fonte. `SW.images.galleryIds` contém os IDs reais do conjunto local, inclusive 82 pessoas de 1 a 83 sem o 17. URLs de outro host ou categoria não podem selecionar o mesmo ID por acidente.
 
-1. Identificar a pessoa na imagem, confrontando referências confiáveis. Sem certeza, classificar como ambígua e manter o fallback.
-2. Confirmar autor/titular e autorização para republicar; registrar URL original, licença e condições de crédito. Uso acadêmico não substitui permissão.
-3. Guardar o arquivo local, preservando proporções, sem marcas d'água removidas; conferir formato e resolução.
-4. Registrar o ID, arquivo, fonte, autor, licença, crédito, data e responsável pela conferência neste documento e no CSV de revisão.
-5. Atualizar `records.people[id]` e testar carregamento, falha e apresentação móvel.
+As imagens aparecem nos cards e no modal. Uma substituição explícita em `SW.images.records[category][id]` tem prioridade; assim, um retrato incorreto pode ser corrigido individualmente sem desligar todas as outras fotos. O fallback local é usado somente para ID desconhecido ou falha individual de carregamento. Não há foto aleatória de substituição.
 
-## Registro de licenças de fotografias usadas
+## Direitos e limites
 
-Nenhuma fotografia de terceiro é usada nesta revisão. Uma entrada legada citava `File:Luke_Skywalker_-_Welcome_Banner.jpg`, “Star Wars / Bonnie Burton” e CC BY 2.0. Essa atribuição **não foi revalidada**, não corresponde a um arquivo presente no repositório e não autoriza as outras 81 fotos nem a galeria. Deve ser conferida na fonte antes de qualquer uso; não é tratada como licença aprovada.
+A documentação do fornecedor anuncia um serviço gratuito para aprendizagem e mostra explicitamente a incorporação dessas URLs. Isso é a fonte da integração, **não** comprovação de que todas as fotografias tenham licença livre ou autorização dos titulares de Star Wars. Não foi encontrada nessa documentação uma licença individual CC/BSD/MIT para os retratos. Direitos dos personagens, filmes e fotografias permanecem com seus titulares. O uso acadêmico não concede automaticamente autorização comercial ou de redistribuição dos arquivos.
 
-Fotogramas, pôsteres, imagens promocionais e conteúdo do Star Wars Databank podem ser protegidos. Disponibilidade pública e ausência de marca d'água não autorizam republicação.
+Esta revisão registra essa limitação e dá crédito ao fornecedor, sem afirmar licença de terceiros que não foi verificada. Antes de reutilização comercial ou cópia local das fotografias, conferir autorização e atribuição individualmente.
 
-## Evidências e reprodução
+## Verificação realizada
 
-- `people-image-review.csv`: 82 nomes/IDs e HTTP histórico extraídos dos logs da execução 43235149749. Colunas de dimensões e identidade permanecem sem aprovação.
-- `AUDITORIA.md`: resultados, limitações e requisitos acadêmicos.
-- `node scripts/audit-people-images.cjs`: pagina a SWAPI, salva o JSON integral e baixa por GET os bytes dos candidatos, verificando MIME e assinatura. Falhas geram código de saída não zero.
-- `python scripts/create-contact-sheets.py`: decodifica **os mesmos bytes**, registra dimensões/formato/SHA-256/duplicatas, gera as folhas e marca erros. Hashes diferentes não descartam duplicatas visuais ou imagens trocadas.
-- As folhas de contato permanecem em artefatos de auditoria, sem incorporação ao site ou ao Git. Não são prova de licença.
+- O autor afirma correspondência por ID na documentação citada.
+- Os logs históricos da execução Actions `43235149749`, job `131240418755`, registram HTTP 200 para os 82 retratos e nenhum alerta de arquivo exatamente duplicado/baixa resolução. Esses resultados são históricos, não inspeção visual individual.
+- A rede desta sessão bloqueia a galeria; a solicitação de acesso foi recusada pela configuração publicada do ambiente. Portanto, não se afirma que as 82 identidades visuais foram conferidas nesta revisão.
+- Testes verificam IDs, categoria, prioridade de substituição local, requisição de imagem no card/modal, texto alternativo e fallback individual quando a imagem falha. O teste de load/error usa bytes ilustrativos controlados e não é apresentado como auditoria de fotografia real.
+- `people-image-review.csv` continua registrando as pendências visuais. A galeria foi reativada como fonte documentada; linhas não inspecionadas não foram marcadas como corretas.
+
+A suspensão global de fotografias da revisão anterior foi revertida: ela não atendia à apresentação solicitada. Fotos não foram substituídas silenciosamente por ícones como solução definitiva.

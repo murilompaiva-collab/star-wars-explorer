@@ -2,6 +2,10 @@ const { test, expect } = require('@playwright/test');
 const { readFileSync } = require('node:fs');
 const data = JSON.parse(readFileSync('assets/data/reference.json'));
 const axe = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
+// Asserções de UI controladas: a rede real da galeria é auditada separadamente.
+test.beforeEach(async ({ page }) => {
+  await page.route('https://starwarsgallery.netlify.app/**', route => route.abort());
+});
 const pages = { people: ['personagens', 82], planets: ['planetas', 60], starships: ['naves', 36], vehicles: ['veiculos', 39] };
 
 for (const width of [360, 768, 1440]) {
@@ -81,4 +85,27 @@ test('menu móvel, página inicial e créditos', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Dados e fontes' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
   await page.screenshot({ path: 'work/creditos-320.png', fullPage: true });
+});
+
+test('fotos são solicitadas no card e modal; falha individual usa fallback', async ({ page }) => {
+  const fixture = readFileSync('assets/images/fallback.svg');
+  await page.route('https://swapi.dev/**', route => route.abort());
+  // Bytes ilustrativos só para testar load/error; não representam fotografia auditada.
+  await page.route('https://starwarsgallery.netlify.app/**', route => {
+    if (route.request().url().endsWith('/2.jpg')) return route.abort();
+    return route.fulfill({ contentType: 'image/svg+xml', body: fixture });
+  });
+  await page.goto('/personagens.html');
+  const luke = page.locator('.character-card').filter({ has: page.getByRole('heading', { name: 'Luke Skywalker', exact: true }) });
+  const image = luke.locator('img');
+  await expect(image).toHaveAttribute('src', 'https://starwarsgallery.netlify.app/assets/people/1.jpg');
+  await expect(image).toHaveAttribute('alt', 'Luke Skywalker');
+  await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBeTruthy();
+  await expect(luke).not.toHaveClass(/image-unavailable/);
+  const c3po = page.locator('.character-card').filter({ has: page.getByRole('heading', { name: 'C-3PO', exact: true }) });
+  await expect(c3po.locator('img')).toHaveAttribute('src', 'assets/images/fallback.svg');
+  await expect(c3po.locator('.record-tag')).toHaveText('FOTO INDISPONÍVEL');
+  await luke.getByRole('button').click();
+  await expect(page.locator('.detail-photo')).toHaveAttribute('src', 'https://starwarsgallery.netlify.app/assets/people/1.jpg');
+  await expect(page.locator('.detail-photo')).toHaveAttribute('alt', 'Luke Skywalker');
 });

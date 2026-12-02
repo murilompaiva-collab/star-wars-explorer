@@ -77,3 +77,6 @@ body{font-size:1rem}
 .about-panel a{color:#eed099;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:575px){.search-toolbar{gap:14px}.footer-links{gap:16px}.about-panel{padding:20px}.category-tile h3{font-size:1.15rem}.category-tile p{font-size:.8rem}.character-content h2{min-height:0}}
 .tile-bottom>span:last-child{font-size:.75rem}
+
+.detail-photo{display:block;width:100%;height:240px;object-fit:contain;background:#0b1119;border:1px solid var(--line);border-radius:4px;margin-bottom:24px}
+@media(max-width:575px){.detail-photo{height:190px}}

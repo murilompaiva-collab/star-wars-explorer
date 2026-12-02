@@ -5,7 +5,7 @@
 - Abrir `index.html` pelo Live Server ou outro servidor estático.
 - Abrir as quatro categorias e esperar os cards aparecerem.
 - Se a SWAPI falhar, o aviso de cópia local é esperado: não representa erro do projeto nem uma consulta ao vivo.
-- A entrega utiliza símbolos locais quando não há fotografia com fonte/licença verificadas. Não apresentar esses símbolos como fotos dos personagens.
+- A entrega incorpora imagens da StarWarsGallery por ID. Se uma imagem falhar, somente aquele registro usa o símbolo local. Não apresentar símbolos como fotos nem o serviço gratuito como licença livre de todos os retratos.
 
 ## Estudante 1 — estrutura e interface (2–3 minutos)
 
@@ -32,7 +32,7 @@ Arquivos a explicar: HTML das páginas, `styles.css`, configuração `categories
 
 **Há backend ou banco?** Não. O servidor estático só entrega arquivos; Fetch e localStorage funcionam no navegador.
 
-**Por que não usar qualquer imagem da internet?** HTTP 200 não prova identidade nem autorização. A entrega usa fallback local e só aceita substituição com revisão de fonte e direitos.
+**Por que não usar qualquer imagem da internet?** HTTP 200 não prova identidade nem autorização. Usamos a galeria cujo autor documenta o uso para aprendizagem, com créditos e limitações registradas. Substituições locais devem ter fonte e direitos conferidos.
 
 **Como funciona sem a API?** A cópia local vem dos fixtures originais identificados por commit, com relações preservadas e aviso na interface. Ela não é gravada no cache como resposta nova da API.
 
@@ -50,4 +50,4 @@ Arquivos a explicar: HTML das páginas, `styles.css`, configuração `categories
 - [x] Estratégia de imagens por ID e fallback sem fontes aleatórias.
 - [x] Créditos, instruções de execução e cópia de consulta para apresentação.
 
-A revisão fotográfica individual da issue #2 não é apresentada como concluída: os retratos sem licença/identidade verificadas foram excluídos da entrega. Isso não impede demonstrar as funcionalidades acadêmicas com o fallback documentado.
+A revisão fotográfica individual da issue #2 não é apresentada como concluída: as imagens são incorporadas da fonte documentada sem declarar todas as identidades/licenças como verificadas. O fallback é acionado somente em falhas individuais.

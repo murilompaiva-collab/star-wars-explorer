@@ -37,7 +37,8 @@
       const usesFallback = img.getAttribute('src') === fallback;
       const tag = node('span', 'record-tag', usesFallback && category === 'people' ? 'SEM FOTOGRAFIA' : 'REGISTRO GALÁCTICO');
       if (usesFallback) card.classList.add('image-unavailable');
-      img.alt = ''; // O nome já está no título; o fallback é decorativo.
+      img.alt = usesFallback ? '' : record.name;
+      img.referrerPolicy = 'no-referrer';
       img.loading = 'lazy';
       img.width = 500;
       img.height = 400;
@@ -45,6 +46,7 @@
         const fallback = SW.images.fallbacks[category] || SW.images.fallback;
         if (img.src !== new URL(fallback, document.baseURI).href) img.src = fallback;
         card.classList.add('image-unavailable');
+        img.alt = '';
         tag.textContent = category === 'people' ? 'FOTO INDISPONÍVEL' : 'REGISTRO GALÁCTICO';
       }, { once: true });
       portrait.append(img, node('span', 'record-id', 'SW / ' + SW.images.id(record.url).padStart(3, '0')), tag);
@@ -103,7 +105,13 @@
     source.target = '_blank';
     source.rel = 'noopener noreferrer';
     technical.append(technicalFacts, source);
-    body.replaceChildren(facts, relationsSection, technical);
+    const photo = node('img', 'detail-photo');
+    const fallback = SW.images.fallbacks[category] || SW.images.fallback;
+    photo.src = SW.images.get(category, record.url);
+    photo.alt = photo.getAttribute('src') === fallback ? '' : record.name;
+    photo.referrerPolicy = 'no-referrer';
+    photo.addEventListener('error', () => { photo.src = fallback; photo.alt = ''; }, { once: true });
+    body.replaceChildren(photo, facts, relationsSection, technical);
     modal.show(trigger);
     // Resolve grupos em sequência para limitar requisições simultâneas.
     for (const { urls, value } of pending) {
