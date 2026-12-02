@@ -11,7 +11,7 @@
 
 1. Mostrar o início e explicar o objetivo: explorar informações de Star Wars por categoria.
 2. Navegar entre personagens, planetas, naves e veículos; destacar cabeçalho, menu e rodapé compartilhados visualmente.
-3. Demonstrar pesquisa por “Luke”, pesquisa sem resultado e limpar.
+3. Demonstrar pesquisa por “Luke”, pesquisa sem resultado, limpar e ordenar por nome.
 4. Abrir um dossiê, mostrar campos, unidades e relacionamentos. Fechar com Escape e explicar o retorno de foco.
 5. Reduzir a janela para mostrar o menu móvel e os cards reorganizados.
 
@@ -21,7 +21,7 @@ Arquivos a explicar: HTML das páginas, `styles.css`, configuração `categories
 
 1. Mostrar `api.js`: a função `all` segue `next` até não haver outra página e acumula `results`.
 2. Explicar `async/await`, `response.ok`, timeout e `try/catch`.
-3. Mostrar o localStorage: `swexplorer:v1:people` e chaves equivalentes. O JSON inclui `savedAt` e `data`, com validade de 24 horas.
+3. Mostrar a indicação de origem, o botão Atualizar dados e o localStorage: `swexplorer:v1:people` e chaves equivalentes. O JSON inclui `savedAt` e `data`, com validade de 24 horas.
 4. Explicar que a pesquisa é local e não dispara novas requisições. Relações são resolvidas sob demanda e têm cache individual.
 5. Explicar a ordem de contingência: cache válido, API, cache antigo, cópia original local. Não chamar a cópia de API ao vivo.
 6. Mostrar `sobre.html`: fontes, licença BSD dos dados, MIT do Bootstrap e estratégia de imagens por ID real.

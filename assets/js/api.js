@@ -5,6 +5,7 @@ SW.api = {
   pendingRelations: new Map(),
   referencePromise: null,
   referenceMode: false,
+  networkUnavailable: false,
   // Somente URLs da SWAPI são consultadas, sempre usando HTTPS.
   safeUrl(value) {
     const url = new URL(value, this.base);
@@ -82,8 +83,9 @@ SW.api = {
     }
     return records;
   },
-  async load(category, onProgress) {
+  async load(category, onProgress, { force = false } = {}) {
     this.referenceMode = false;
+    this.networkUnavailable = false;
     let cached = SW.cache.read(category);
     if (cached) {
       try {
@@ -91,12 +93,13 @@ SW.api = {
         if (new Set(urls).size !== urls.length) cached = null;
       } catch { cached = null; }
     }
-    if (cached?.fresh) return { data: cached.data, source: 'cache' };
+    if (cached?.fresh && !force) return { data: cached.data, source: 'cache' };
     try {
       const data = await this.all(category, onProgress);
       const saved = SW.cache.write(category, data);
       return { data, source: saved ? 'api' : 'memory' };
     } catch (error) {
+      this.networkUnavailable = true;
       if (cached) return { data: cached.data, source: 'stale' };
       try {
         const payload = await this.reference();
@@ -122,6 +125,12 @@ SW.api = {
     if (cached?.fresh && match) {
       this.related.set(key, { name: match.name, savedAt: cached.savedAt });
       return match.name;
+    }
+    // Se a carga principal já falhou, evita esperar outro timeout em cada relação.
+    if (this.networkUnavailable) {
+      if (match) return match.name + ' (salvo)';
+      try { return (await this.referenceRelation(key)) + ' (cópia local)'; }
+      catch { /* Relações novas, ausentes na cópia, ainda podem ser consultadas. */ }
     }
     const request = (async () => {
       try {

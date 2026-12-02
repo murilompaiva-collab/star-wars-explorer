@@ -262,3 +262,51 @@ test('cache adulterado com URL externa ou registros duplicados é ignorado', asy
     }
   } finally { h.dom.window.close(); }
 });
+
+for (const category of Object.keys(pages)) {
+  test(`${category}: ordenação não altera a origem e atualização ignora cache fresco`, async () => {
+    const h = setup(category);
+    try {
+      await until(() => !h.doc.getElementById('searchInput').disabled);
+      const sort = h.doc.getElementById('sortOrder');
+      const firstName = () => h.doc.querySelector('.character-card h2').textContent;
+      sort.value = 'desc'; sort.dispatchEvent(new h.w.Event('change'));
+      assert.equal(firstName(), 'Beta');
+      sort.value = 'asc'; sort.dispatchEvent(new h.w.Event('change'));
+      assert.equal(firstName(), h.record.name);
+      sort.value = 'original'; sort.dispatchEvent(new h.w.Event('change'));
+      assert.equal(firstName(), h.record.name);
+      const before = h.calls.length;
+      h.doc.getElementById('refreshButton').click();
+      assert.equal(sort.disabled, true);
+      await until(() => !sort.disabled);
+      assert.equal(h.calls.length - before, 2, 'Atualiza mesmo com cache válido');
+      assert.equal(h.doc.querySelectorAll('.character-card').length, 2);
+      assert.match(h.doc.getElementById('dataSource').textContent, /SWAPI/);
+    } finally { h.dom.window.close(); }
+  });
+}
+test('atualização que falha preserva os dados do cache válido', async () => {
+  const h = setup('people', { offline: true, cached: 'fresh' });
+  try {
+    await until(() => !h.doc.getElementById('searchInput').disabled);
+    assert.equal(h.calls.length, 0);
+    assert.match(h.doc.getElementById('dataSource').textContent, /Cache do navegador/);
+    h.doc.getElementById('refreshButton').click();
+    await until(() => !h.doc.getElementById('refreshButton').disabled);
+    assert.equal(h.calls.length, 1);
+    assert.equal(h.doc.querySelectorAll('.character-card').length, 2);
+    assert.match(h.doc.getElementById('notice').textContent, /último arquivo salvo/);
+  } finally { h.dom.window.close(); }
+});
+
+test('API indisponível: relações do cache antigo usam cópia sem repetir timeout', async () => {
+  const h = setup('people', { offline: true, cached: 'stale' });
+  try {
+    await until(() => !h.doc.getElementById('searchInput').disabled);
+    const before = h.calls.length;
+    h.w.SW.api.reference = async () => ({ categories: { planets: [{ name: 'Tatooine', url: 'https://swapi.dev/api/planets/99/' }] } });
+    assert.equal(await h.w.SW.api.relation('https://swapi.dev/api/planets/99/'), 'Tatooine (cópia local)');
+    assert.equal(h.calls.length, before, 'Não repete uma consulta já identificada como indisponível');
+  } finally { h.dom.window.close(); }
+});

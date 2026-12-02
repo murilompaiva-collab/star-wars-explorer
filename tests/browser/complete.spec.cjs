@@ -70,6 +70,17 @@ test('consulta à API simulada paginada, localStorage evita requisições ao rec
   await page.reload();
   await expect(page.locator('.character-card')).toHaveCount(82);
   expect(requests).toBe(9);
+  await page.getByRole('button', { name: 'Atualizar dados', exact: true }).click();
+  await expect(page.getByRole('searchbox')).toBeEnabled();
+  await expect(page.locator('.character-card')).toHaveCount(82);
+  expect(requests).toBe(18);
+  await page.getByLabel('Ordenar', { exact: true }).selectOption('asc');
+  await expect(page.locator('.character-card h2').first()).toHaveText('Ackbar');
+  await page.getByLabel('Ordenar', { exact: true }).selectOption('desc');
+  await expect(page.locator('.character-card h2').first()).toHaveText('Zam Wesell');
+  await page.getByRole('searchbox').fill('LUKE');
+  await expect(page.locator('.character-card')).toHaveCount(1);
+  await expect(page.locator('.character-card h2')).toHaveText('Luke Skywalker');
 });
 
 test('menu móvel, página inicial e créditos', async ({ page }) => {

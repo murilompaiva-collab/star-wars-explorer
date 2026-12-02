@@ -80,3 +80,8 @@ A fonte externa swapi.dev continua bloqueada pela política de rede deste ambien
 A suspensão global foi revertida após o pedido explícito do usuário: imagens da StarWarsGallery voltaram aos cards e foram incluídas nos modais. A fonte foi verificada na documentação do próprio fornecedor (Sergio Coitiño, DEV Community), que anuncia o serviço gratuito para aprendizagem e o contrato por categoria/ID. A associação considera os IDs reais do conjunto, sem criar o 17 nem usar a posição no array; substituições locais têm prioridade.
 
 O fallback agora é contingência individual, não a imagem normal dos 82 personagens. Os testes cobrem solicitação da URL correta, imagem no modal, alt e falha individual. A rede do ambiente não permite baixar as fotos; a configuração publicada recusou a ampliação solicitada. Não se afirma inspeção visual das 82 fotografias nem licença livre por arquivo. Créditos e limites estão na página Sobre e em `IMAGENS.md`. Esta atualização substitui as declarações anteriores de que a versão corrente não utiliza fotografias externas.
+
+
+## Conferência geral e acabamento para entrega
+
+Adicionada a matriz do briefing em `BRIEFING-E-ENTREGA.md`, deixando explícito que o enunciado oficial do professor não foi fornecido. Revisados os dez requisitos originais. Acrescentados ordenação por nome, origem dos dados, atualização manual resiliente e redução de timeouts repetidos nas relações após falha principal. Fotos e cores foram preservadas; início e alinhamento dos cards receberam acabamento. A falha real do CI em Ubuntu 26.04 foi corrigida fixando Ubuntu 24.04 no job Chromium.

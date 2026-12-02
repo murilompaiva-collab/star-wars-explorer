@@ -20,7 +20,8 @@ jobs:
       - name: Testar gerador de folhas de contato
         run: python tests/contact_sheets_test.py
   navegador:
-    runs-on: ubuntu-latest
+    # Playwright 1.57 não suporta o runner ubuntu-26.04 de ubuntu-latest.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

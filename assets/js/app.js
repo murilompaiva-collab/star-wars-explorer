@@ -6,6 +6,9 @@
   const byId = id => document.getElementById(id);
   const search = byId('searchInput');
   const cards = byId('cards');
+  const sort = byId('sortOrder');
+  const refresh = byId('refreshButton');
+  const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
   const modalElement = byId('detailsModal');
   const modal = new bootstrap.Modal(modalElement);
   let records = [];
@@ -27,6 +30,10 @@
   function render() {
     const query = normalize(search.value);
     const filtered = records.filter(record => normalize(record.name).includes(query));
+    if (sort.value !== 'original') {
+      const direction = sort.value === 'desc' ? -1 : 1;
+      filtered.sort((a, b) => direction * collator.compare(a.name, b.name));
+    }
     const fragment = document.createDocumentFragment();
     for (const record of filtered) {
       const card = node('article', 'character-card');
@@ -128,7 +135,10 @@
   modalElement.addEventListener('show.bs.modal', event => { returnFocus = event.relatedTarget; });
   modalElement.addEventListener('hidden.bs.modal', () => returnFocus?.focus());
 
-  async function load() {
+  async function load(force = false) {
+    sort.disabled = true;
+    refresh.disabled = true;
+    byId('dataSource').textContent = force ? 'Atualizando a consulta…' : 'Consultando o arquivo…';
     search.disabled = true;
     byId('clearSearch').disabled = true;
     byId('loadState').hidden = false;
@@ -141,10 +151,12 @@
     try {
       const result = await SW.api.load(category, (loaded, total) => {
         byId('loadMessage').textContent = `Carregando ${config.label.toLowerCase()}: ${loaded}${Number.isFinite(total) ? ' de ' + total : ''}…`;
-      });
+      }, { force });
       records = result.data;
+      const sources = { api: 'Consulta à SWAPI', cache: 'Cache do navegador · até 24 horas', stale: 'Cache anterior · serviço indisponível', reference: 'Cópia local · dados originais SWAPI', memory: 'Consulta à SWAPI · sem armazenamento local' };
+      byId('dataSource').textContent = sources[result.source] || 'Arquivo carregado';
       const messages = {
-        reference: 'Modo de consulta: a SWAPI não respondeu. Exibindo a cópia local dos dados originais, identificada nos créditos. A busca e os detalhes continuam disponíveis.',
+        reference: 'A SWAPI não respondeu. Usando a cópia local dos dados originais; busca e detalhes continuam disponíveis.',
         stale: 'A SWAPI está indisponível. Exibindo o último arquivo salvo; os dados podem estar desatualizados.',
         memory: 'Arquivo carregado. O navegador não permitiu salvar o cache; os dados ficarão disponíveis nesta página.'
       };
@@ -152,14 +164,17 @@
         byId('notice').textContent = messages[result.source];
         byId('notice').hidden = false;
       }
+      sort.disabled = false;
       search.disabled = false;
       byId('clearSearch').disabled = false;
       render();
     } catch {
+      byId('dataSource').textContent = 'Consulta indisponível';
       byId('errorState').hidden = false;
       byId('resultCount').textContent = 'Arquivo indisponível';
     } finally {
       byId('loadState').hidden = true;
+      refresh.disabled = false;
     }
   }
   function clearSearch() {
@@ -170,6 +185,8 @@
   search.addEventListener('input', render);
   byId('clearSearch').addEventListener('click', clearSearch);
   byId('resetSearch').addEventListener('click', clearSearch);
-  byId('retryButton').addEventListener('click', load);
+  sort.addEventListener('change', render);
+  refresh.addEventListener('click', () => load(true));
+  byId('retryButton').addEventListener('click', () => load(true));
   load();
 })();

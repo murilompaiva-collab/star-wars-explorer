@@ -67,3 +67,7 @@ Auditoria de imagens (opcional, fora do site): `python -m pip install -r scripts
 ## Direitos e limitações
 
 Bootstrap: MIT. Fixtures originais SWAPI: BSD, Paul Hallett e colaboradores. Star Wars, seus nomes e personagens pertencem aos respectivos titulares. Projeto educacional independente, sem afiliação com Lucasfilm/Disney. As imagens externas são incorporadas da galeria oferecida pelo autor para aprendizagem, sem cópia dos arquivos para o repositório. Isso não comprova licença livre de cada fotografia ou autorização para exploração comercial. A verificação visual individual das 82 fotos não foi certificada nesta sessão; uma falha individual exibe o fallback. Consulte `docs/IMAGENS.md` e `sobre.html`.
+
+## Conferência final do briefing
+
+O primeiro pedido informado na conversa e a matriz dos dez requisitos estão em `docs/BRIEFING-E-ENTREGA.md`. Esta revisão também adiciona ordenação por nome, indicação da origem dos dados e atualização manual sem perda do cache em caso de falha. O roteiro para dois estudantes continua em `docs/APRESENTACAO.md`.
