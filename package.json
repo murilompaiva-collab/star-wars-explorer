@@ -1,0 +1,14 @@
+{
+  "name": "star-wars-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node tests/verify.mjs && node --test tests/*.test.mjs tests/*.test.cjs",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0",
+    "axe-core": "4.10.3",
+    "jsdom": "26.1.0"
+  }
+}
